@@ -18,7 +18,7 @@ function HackathonCard({ hackathon }) {
       <div className="hackathon-card-banner">
         <span className="hackathon-card-brand heading-with-icon" style={{ gap: '6px' }}>
           <SquareLetterH size={14} />
-          <span>H4CKERMAN // EVENT</span>
+          <span>{hackathon.theme || 'H4CKERMAN // EVENT'}</span>
         </span>
         <span className={`badge ${closed ? 'badge-closed' : 'badge-open'}`}>
           <span className="status-dot" />

@@ -35,11 +35,6 @@ function BuildingHackermanPage() {
       </Link>
 
       <article className="surface-card details-card" style={{ marginBottom: '24px' }}>
-        <div className="hero-pill" style={{ marginBottom: '14px' }}>
-          <span className="hero-pill-dot" />
-          <span>ORIGIN STORY &amp; ARCHITECTURE</span>
-        </div>
-
         <h1 style={{ fontSize: 'clamp(1.8rem, 3.5vw, 2.5rem)', marginBottom: '16px' }}>
           Building H<span style={{ color: 'var(--emerald)' }}>4</span>CKERMAN
         </h1>

@@ -14,32 +14,10 @@ import { Link } from 'react-router-dom';
 import { fetchHackathons } from '../services/api';
 import { formatDate, isDeadlinePassed } from '../utils/dateUtils';
 
-const WORKFLOW_ROWS = [
-  {
-    code: '01',
-    title: 'Browse Hackathons & Deadlines',
-    sub: 'GET /api/hackathons · GET /api/hackathons/{id}',
-    tag: 'PUBLIC',
-  },
-  {
-    code: '02',
-    title: 'Atomic Team & Member Registration',
-    sub: 'POST /api/teams/register · JDBC Transaction',
-    tag: 'VALIDATED',
-  },
-  {
-    code: '03',
-    title: 'Admin Session Login & Roster View',
-    sub: 'POST /api/admin/login · GET /api/admin/hackathons/{id}/teams',
-    tag: 'SESSION',
-  },
-];
-
 function HomePage() {
   const [hackathons, setHackathons] = useState([]);
   const [loading, setLoading] = useState(true);
   const [apiError, setApiError] = useState('');
-  const [radarTab, setRadarTab] = useState('soonest');
 
   useEffect(() => {
     let ignore = false;
@@ -77,19 +55,15 @@ function HomePage() {
   );
   const firstOpenId = openHackathons[0]?.hackathonId;
 
-  const uniqueLocations = Array.from(
-    new Set(hackathons.map((h) => h.location).filter(Boolean))
-  );
-  const maxTeamCap = hackathons.reduce(
-    (max, h) => Math.max(max, Number(h.maxTeamSize) || 0),
-    0
+  const uniqueCities = Array.from(
+    new Set(hackathons.map((h) => h.city && h.city.trim()).filter(Boolean))
   );
 
-  const locationTiles = uniqueLocations.slice(0, 4).map((loc) => ({
-    code: loc.slice(0, 2).toUpperCase(),
-    label: loc,
-    count: hackathons.filter((h) => h.location === loc).length,
-    to: `/hackathons?q=${encodeURIComponent(loc.split(' ')[0])}`,
+  const locationTiles = uniqueCities.slice(0, 4).map((city) => ({
+    code: city.slice(0, 2).toUpperCase(),
+    label: city,
+    count: hackathons.filter((h) => (h.city && h.city.trim()) === city).length,
+    to: `/hackathons?city=${encodeURIComponent(city)}`,
   }));
 
   const quickTiles = [
@@ -104,7 +78,9 @@ function HomePage() {
       label: 'AI & Cloud',
       count: hackathons.length
         ? hackathons.filter((h) =>
-            `${h.name} ${h.description}`.toLowerCase().includes('ai')
+            `${h.name} ${h.description} ${h.theme || ''}`
+              .toLowerCase()
+              .includes('ai')
           ).length
         : '—',
       to: '/hackathons?q=AI',
@@ -114,7 +90,9 @@ function HomePage() {
       label: 'FinTech & Payments',
       count: hackathons.length
         ? hackathons.filter((h) =>
-            `${h.name} ${h.description}`.toLowerCase().includes('fintech')
+            `${h.name} ${h.description} ${h.theme || ''}`
+              .toLowerCase()
+              .includes('fintech')
           ).length
         : '—',
       to: '/hackathons?q=FinTech',
@@ -138,11 +116,6 @@ function HomePage() {
       {/* Hero Split */}
       <section className="hero-split">
         <div>
-          <div className="hero-pill">
-            <span className="hero-pill-dot" />
-            <span>LIVE &middot; H4CKERMAN PLATFORM</span>
-          </div>
-
           <h1 className="hero-headline">
             Discover hackathons.
             <br />
@@ -169,99 +142,24 @@ function HomePage() {
               Admin Login
             </Link>
           </div>
-
-          <div className="hero-stat-strip">
-            <div className="hero-stat-box">
-              <div className="hero-stat-num is-white">
-                {loading || apiError ? '—' : openHackathons.length}
-              </div>
-              <div className="hero-stat-label">open now</div>
-            </div>
-            <div className="hero-stat-box">
-              <div className="hero-stat-num is-emerald">
-                {loading || apiError ? '—' : hackathons.length}
-              </div>
-              <div className="hero-stat-label">total listed</div>
-            </div>
-            <div className="hero-stat-box">
-              <div className="hero-stat-num is-violet">
-                {loading || apiError ? '—' : uniqueLocations.length}
-              </div>
-              <div className="hero-stat-label">locations</div>
-            </div>
-            <div className="hero-stat-box">
-              <div className="hero-stat-num is-amber">
-                {loading || apiError ? '—' : maxTeamCap}
-              </div>
-              <div className="hero-stat-label">max squad</div>
-            </div>
-          </div>
         </div>
 
         {/* Right Radar Panel */}
         <aside className="radar-panel" aria-label="Starting soonest events">
           <div className="radar-topbar">
-            <span className="radar-title">
-              {radarTab === 'soonest' ? 'STARTING SOONEST' : 'SYSTEM MODULES'}
-            </span>
-            <div className="radar-tabs" role="tablist">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={radarTab === 'soonest'}
-                className={`radar-tab ${radarTab === 'soonest' ? 'active' : ''}`}
-                onClick={() => setRadarTab('soonest')}
-              >
-                Live Radar
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={radarTab === 'workflow'}
-                className={`radar-tab ${radarTab === 'workflow' ? 'active' : ''}`}
-                onClick={() => setRadarTab('workflow')}
-              >
-                Workflow
-              </button>
-            </div>
+            <span className="radar-title">STARTING SOONEST</span>
+            <Link to="/hackathons" className="radar-view-all">
+              View all &rarr;
+            </Link>
           </div>
 
-          {radarTab === 'workflow' ? (
-            <div className="radar-list">
-              {WORKFLOW_ROWS.map((row) => (
-                <div className="radar-row" key={row.code}>
-                  <div className="radar-row-left">
-                    <span className="radar-date-pill">{row.code}</span>
-                    <div className="radar-row-main">
-                      <div className="radar-row-title">{row.title}</div>
-                      <div className="radar-row-sub">{row.sub}</div>
-                    </div>
-                  </div>
-                  <div className="radar-row-right">
-                    <span className="radar-cap">{row.tag}</span>
-                    <span className="radar-bar">
-                      <span className="radar-bar-fill" style={{ width: '100%' }} />
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : loading ? (
+          {loading ? (
             <div className="radar-empty">
               Connecting to backend API for upcoming hackathons...
             </div>
           ) : apiError ? (
             <div className="radar-empty">
-              <p style={{ marginBottom: '10px' }}>
-                Live events will appear here once the Tomcat backend is running.
-              </p>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => setRadarTab('workflow')}
-              >
-                View System Workflow
-              </button>
+              Live events will appear here once the Tomcat backend is running.
             </div>
           ) : sortedSoonest.length === 0 ? (
             <div className="radar-empty">No hackathons found in database.</div>

@@ -57,21 +57,6 @@ function HackathonDetailsPage() {
           <article className="surface-card details-card">
             <div className="details-header">
               <div>
-                <div className="hero-pill" style={{ marginBottom: '12px' }}>
-                  <span
-                    className="hero-pill-dot"
-                    style={
-                      closed
-                        ? { backgroundColor: '#f87171', boxShadow: 'none' }
-                        : undefined
-                    }
-                  />
-                  <span>
-                    {closed
-                      ? 'Registration Closed'
-                      : 'Registration Open · H4CKERMAN'}
-                  </span>
-                </div>
                 <h1>{hackathon.name}</h1>
                 <p className="page-subtitle">{hackathon.location}</p>
               </div>
@@ -108,6 +93,12 @@ function HackathonDetailsPage() {
                   {hackathon.maxTeamSize} members (including leader)
                 </div>
               </div>
+              {hackathon.theme && (
+                <div className="stat-box">
+                  <div className="stat-label">Theme</div>
+                  <div className="stat-value">{hackathon.theme}</div>
+                </div>
+              )}
             </div>
 
             {closed ? (

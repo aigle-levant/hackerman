@@ -11,22 +11,22 @@
   --text-heading: #f8fafc;
   --text-muted: #71768c;
 
-  --primary: #8b5cf6;
-  --primary-hover: #7c3aed;
-  --primary-soft: rgba(139, 92, 246, 0.14);
-  --primary-border: rgba(139, 92, 246, 0.42);
+  --primary: #b0d7ff;
+  --primary-hover: #93c5fd;
+  --primary-soft: rgba(176, 215, 255, 0.14);
+  --primary-border: rgba(176, 215, 255, 0.42);
 
-  --emerald: #34d399;
-  --emerald-soft: rgba(52, 211, 153, 0.12);
-  --emerald-border: rgba(52, 211, 153, 0.35);
+  --emerald: #b0d7ff;
+  --emerald-soft: rgba(176, 215, 255, 0.14);
+  --emerald-border: rgba(176, 215, 255, 0.38);
 
-  --neon: #a3e635;
-  --amber: #f59e0b;
-  --amber-soft: rgba(245, 158, 11, 0.14);
+  --neon: #b0d7ff;
+  --amber: #b0d7ff;
+  --amber-soft: rgba(176, 215, 255, 0.14);
 
-  --success: #34d399;
-  --success-bg: rgba(52, 211, 153, 0.12);
-  --success-border: rgba(52, 211, 153, 0.35);
+  --success: #b0d7ff;
+  --success-bg: rgba(176, 215, 255, 0.12);
+  --success-border: rgba(176, 215, 255, 0.36);
 
   --danger: #f87171;
   --danger-bg: rgba(248, 113, 113, 0.12);

@@ -1,18 +1,10 @@
-import { Calendar, ChartColumn, Layers, MapPin } from 'lucide-react';
+import { Calendar, Layers, MapPin } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import CityMap from '../components/CityMap';
 import { LoadingBox, StatusAlert } from '../components/StatusAlert';
 import { fetchHackathons } from '../services/api';
 import { formatDate, isDeadlinePassed } from '../utils/dateUtils';
-
-function getDurationDays(startDate, endDate) {
-  if (!startDate || !endDate) return 0;
-  const start = new Date(`${startDate}T00:00:00`);
-  const end = new Date(`${endDate}T00:00:00`);
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return 0;
-  const diff = Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1;
-  return Math.max(diff, 1);
-}
 
 function formatMonthLabel(dateStr) {
   if (!dateStr || dateStr.length < 7) return 'Unknown';
@@ -59,44 +51,32 @@ function StatsPage() {
   const openEvents = hackathons.filter(
     (h) => !isDeadlinePassed(h.registrationDeadline)
   );
-  const closedEvents = hackathons.filter((h) =>
-    isDeadlinePassed(h.registrationDeadline)
-  );
   const virtualEvents = hackathons.filter((h) =>
     String(h.location || '').toLowerCase().includes('online')
   );
   const inPersonCount = total - virtualEvents.length;
 
-  const avgTeamSize = total
-    ? (
-        hackathons.reduce((sum, h) => sum + (Number(h.maxTeamSize) || 0), 0) /
-        total
-      ).toFixed(1)
-    : '0';
+  // City grouping for map (physical cities) + separate Online Events count
+  const physicalCityMap = new Map();
+  let onlineCityCount = 0;
 
-  const maxTeamSize = hackathons.reduce(
-    (max, h) => Math.max(max, Number(h.maxTeamSize) || 0),
-    0
-  );
-
-  const avgDuration = total
-    ? (
-        hackathons.reduce(
-          (sum, h) => sum + getDurationDays(h.startDate, h.endDate),
-          0
-        ) / total
-      ).toFixed(1)
-    : '0';
-
-  // Location breakdown
-  const locationMap = new Map();
   hackathons.forEach((h) => {
-    const loc = h.location || 'Unspecified';
-    locationMap.set(loc, (locationMap.get(loc) || 0) + 1);
+    const cityLabel = h.city && h.city.trim();
+    if (!cityLabel) return;
+
+    if (cityLabel.toLowerCase() === 'online') {
+      onlineCityCount += 1;
+      return;
+    }
+
+    const existing = physicalCityMap.get(cityLabel) || [];
+    existing.push(h);
+    physicalCityMap.set(cityLabel, existing);
   });
-  const locationRows = Array.from(locationMap.entries())
-    .map(([location, count]) => ({ location, count }))
-    .sort((a, b) => b.count - a.count);
+
+  const cityGroups = Array.from(physicalCityMap.entries())
+    .map(([city, events]) => ({ city, events }))
+    .sort((a, b) => b.events.length - a.events.length);
 
   // Monthly schedule breakdown
   const monthMap = new Map();
@@ -112,16 +92,6 @@ function StatsPage() {
       count,
     }));
 
-  // Team size distribution
-  const sizeMap = new Map();
-  hackathons.forEach((h) => {
-    const size = Number(h.maxTeamSize) || 0;
-    sizeMap.set(size, (sizeMap.get(size) || 0) + 1);
-  });
-  const sizeRows = Array.from(sizeMap.entries())
-    .sort((a, b) => a[0] - b[0])
-    .map(([size, count]) => ({ size, count }));
-
   const upcomingDeadlines = [...openEvents].sort((a, b) =>
     String(a.registrationDeadline || '').localeCompare(
       String(b.registrationDeadline || '')
@@ -135,14 +105,7 @@ function StatsPage() {
     <div className="container">
       <div className="page-header">
         <div>
-          <div className="hero-pill" style={{ marginBottom: '12px' }}>
-            <span className="hero-pill-dot" />
-            <span>LIVE ANALYTICS &middot; H4CKERMAN</span>
-          </div>
-          <h1 className="heading-with-icon">
-            <ChartColumn size={26} style={{ color: 'var(--emerald)' }} />
-            <span>The numbers behind H4CKERMAN</span>
-          </h1>
+          <h1>The numbers behind H4CKERMAN</h1>
           <p className="page-subtitle">
             Live breakdown of active hackathons, locations, registration
             windows, and team capacity limits.
@@ -161,41 +124,6 @@ function StatsPage() {
       ) : (
         !error && (
           <>
-          {/* KPI Cards */}
-          <section className="stats-kpi-grid" aria-label="Key platform metrics">
-            <div className="surface-card stats-kpi-card">
-              <div className="stats-kpi-label">Total Hackathons</div>
-              <div className="stats-kpi-value is-white">{total}</div>
-              <div className="stats-kpi-sub">
-                {locationRows.length} unique location(s)
-              </div>
-            </div>
-
-            <div className="surface-card stats-kpi-card">
-              <div className="stats-kpi-label">Open Registrations</div>
-              <div className="stats-kpi-value is-emerald">
-                {openEvents.length}
-              </div>
-              <div className="stats-kpi-sub">{openPct}% currently open</div>
-            </div>
-
-            <div className="surface-card stats-kpi-card">
-              <div className="stats-kpi-label">Closed / Past</div>
-              <div className="stats-kpi-value is-violet">
-                {closedEvents.length}
-              </div>
-              <div className="stats-kpi-sub">Deadline passed</div>
-            </div>
-
-            <div className="surface-card stats-kpi-card">
-              <div className="stats-kpi-label">Max Squad Limit</div>
-              <div className="stats-kpi-value is-amber">{maxTeamSize}</div>
-              <div className="stats-kpi-sub">
-                Avg {avgTeamSize} members &middot; {avgDuration}d avg duration
-              </div>
-            </div>
-          </section>
-
           {/* 2-Column Breakdown */}
           <section className="stats-two-col">
             <div className="surface-card stats-panel">
@@ -284,58 +212,18 @@ function StatsPage() {
               )}
             </div>
 
-            <div className="surface-card stats-panel">
-              <div className="stats-panel-head">
+            <div className="surface-card stats-panel city-map-panel">
+              <div className="stats-panel-head stats-panel-head-row">
                 <span className="heading-with-icon">
                   <MapPin size={17} style={{ color: 'var(--emerald)' }} />
-                  <h2>Hackathons by Location</h2>
+                  <h2>Hackathons by City</h2>
+                </span>
+                <span className="online-events-pill mono">
+                  Online Events: {onlineCityCount}
                 </span>
               </div>
 
-              {locationRows.length === 0 ? (
-                <p className="field-hint">No location records found.</p>
-              ) : (
-                locationRows.map((row) => {
-                  const pct = total ? Math.round((row.count / total) * 100) : 0;
-                  return (
-                    <Link
-                      key={row.location}
-                      to={`/hackathons?q=${encodeURIComponent(
-                        row.location.split(' ')[0]
-                      )}`}
-                      className="stats-location-link"
-                    >
-                      <div className="stats-bar-meta">
-                        <span>{row.location}</span>
-                        <span className="mono">{row.count}</span>
-                      </div>
-                      <div className="stats-track">
-                        <div
-                          className="stats-fill is-emerald"
-                          style={{ width: `${Math.max(pct, 14)}%` }}
-                        />
-                      </div>
-                    </Link>
-                  );
-                })
-              )}
-
-              <div className="stats-divider" />
-
-              <div className="stats-panel-head" style={{ marginBottom: '12px' }}>
-                <h2>Team Size Limits</h2>
-              </div>
-
-              <div className="stats-size-chips">
-                {sizeRows.map((row) => (
-                  <div className="stat-box" key={row.size}>
-                    <div className="stat-label">Up to {row.size} members</div>
-                    <div className="stat-value mono">
-                      {row.count} hackathon{row.count === 1 ? '' : 's'}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <CityMap cityGroups={cityGroups} />
             </div>
           </section>
 
@@ -344,10 +232,10 @@ function StatsPage() {
             <div className="admin-panel-header">
               <div>
                 <h2 style={{ marginBottom: '4px' }}>
-                  Upcoming Registration Deadlines
+                  Urgent Registration Deadlines
                 </h2>
                 <p className="page-subtitle">
-                  Open hackathons ordered by soonest registration cutoff.
+                  Top 3 open hackathons with the soonest registration cutoffs.
                 </p>
               </div>
               <span className="badge badge-open">
@@ -374,7 +262,7 @@ function StatsPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {upcomingDeadlines.map((item) => (
+                    {upcomingDeadlines.slice(0, 3).map((item) => (
                       <tr key={item.hackathonId}>
                         <td>
                           <strong>{item.name}</strong>

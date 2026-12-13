@@ -10,8 +10,8 @@ The MySQL database (`hackathon_db`) and the React + Vite frontend (`frontend/`) 
 ## 1. Non-Negotiable Rules & Constraints
 
 1. **Allowed Stack Only:**
-   - **Java 21** (installed at `C:\Program Files\Eclipse Adoptium\jdk-21.0.3.9-hotspot`; also JDK 17 is installed).
-     - *Warning:* Default `java` / `javac` on system `PATH` points to Java 8. Always prepend JDK 21 `bin` in PowerShell before running `javac`, `java`, or `jar`.
+   - **Java 17** (installed at `C:\Program Files\Java\jdk-17`; project allows Java 17 or 21).
+     - *Warning:* Default `java` / `javac` on system `PATH` points to Java 8. Always prepend `C:\Program Files\Java\jdk-17\bin` in PowerShell before running `javac`, `java`, or `jar`.
    - **Plain Jakarta Servlets** (`jakarta.servlet.*` — Tomcat 10.1 / Jakarta EE 6.0).
    - **Plain JDBC** (`java.sql.*`, `PreparedStatement`, `try-with-resources`, manual transactions).
    - **Gson** (`backend/web/WEB-INF/lib/gson-2.13.2.jar` — already present).
@@ -113,7 +113,7 @@ On Windows, Apache Tomcat started as a Windows Service does **not** automaticall
 
 ### Phase 3 Verification Command (PowerShell)
 ```powershell
-$env:PATH = "C:\Program Files\Eclipse Adoptium\jdk-21.0.3.9-hotspot\bin;$env:PATH"
+$env:PATH = "C:\Program Files\Java\jdk-17\bin;$env:PATH"
 javac -cp "backend\web\WEB-INF\lib\*" -d "backend\web\WEB-INF\classes" backend\src\com\hackathon\db\*.java
 java -cp "backend\web\WEB-INF\classes;backend\web\WEB-INF\lib\*" com.hackathon.db.DBConnectionTest
 ```
@@ -315,11 +315,11 @@ if (session == null || session.getAttribute("adminUser") == null) {
 
 ---
 
-## 7. Build, Package & Deploy (Windows PowerShell, JDK 21)
+## 7. Build, Package & Deploy (Windows PowerShell, JDK 17)
 
 ```powershell
-# 1. Activate JDK 21 in the current PowerShell session
-$env:PATH = "C:\Program Files\Eclipse Adoptium\jdk-21.0.3.9-hotspot\bin;$env:PATH"
+# 1. Activate JDK 17 in the current PowerShell session
+$env:PATH = "C:\Program Files\Java\jdk-17\bin;$env:PATH"
 
 # 2. Clean classes & compile all Java source files
 Remove-Item -Recurse -Force "backend\web\WEB-INF\classes\*" -ErrorAction SilentlyContinue
